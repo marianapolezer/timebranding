@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Central do Time · Permaneo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================
+     Paleta + tokens
+     ============================================ */
+  :root {
+    --cream: #FCFFF0;
+    --violet: #5E69C5;
+    --violet-deep: #4953A8;
+    --navy: #011337;
+    --navy-2: #0A1F4C;
+    --navy-3: #122657;
+    --coral: #FF562F;
+    --mint: #CEFFA3;
+
+    --ink-strong: var(--cream);
+    --ink-soft: rgba(252, 255, 240, 0.72);
+    --ink-faint: rgba(252, 255, 240, 0.45);
+    --line: rgba(252, 255, 240, 0.12);
+    --line-strong: rgba(252, 255, 240, 0.22);
+
+    --serif: 'Playfair Display', 'Times New Roman', serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-lg: 22px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--ink-strong);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(94, 105, 197, 0.18), transparent 42%),
+      radial-gradient(circle at 92% 88%, rgba(255, 86, 47, 0.08), transparent 45%);
+    background-attachment: fixed;
+  }
+
+  /* fine grain noise via SVG data URI */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    z-index: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/></svg>");
+  }
+
+  ::selection { background: var(--coral); color: var(--cream); }
+
+  /* ============================================
+     Layout
+     ============================================ */
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ============================================
+     Sidebar
+     ============================================ */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(1, 19, 55, 0.96), rgba(1, 19, 55, 0.92));
+    backdrop-filter: blur(6px);
+    padding: 28px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    overflow-y: auto;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .brand-mark {
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: 30px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--cream);
+  }
+  .brand-mark em {
+    font-style: italic;
+    color: var(--coral);
+    font-weight: 500;
+  }
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 8px;
+  }
+
+  .nav-group { display: flex; flex-direction: column; gap: 4px; }
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 0 10px;
+    margin-bottom: 6px;
+  }
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.18s ease, background 0.18s ease;
+    position: relative;
+  }
+  .nav a:hover {
+    color: var(--cream);
+    background: rgba(94, 105, 197, 0.12);
+  }
+  .nav a.active {
+    color: var(--cream);
+    background: rgba(94, 105, 197, 0.18);
+  }
+  .nav a.active::before {
+    content: "";
+    position: absolute;
+    left: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 18px;
+    background: var(--coral);
+    border-radius: 0 3px 3px 0;
+  }
+  .nav a .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--violet);
+    flex-shrink: 0;
+  }
+  .nav a:nth-child(2) .dot { background: var(--coral); }
+  .nav a:nth-child(3) .dot { background: var(--mint); }
+  .nav a:nth-child(4) .dot { background: var(--cream); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    line-height: 1.7;
+  }
+  .sidebar-footer strong { color: var(--ink-soft); font-weight: 500; }
+
+  /* ============================================
+     Main
+     ============================================ */
+  main {
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  section {
+    padding: 72px 56px 96px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  section:last-child { border-bottom: none; }
+
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-tag::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--coral);
+  }
+
+  h1.display {
+    font-family: var(--serif);
+    font-size: clamp(46px, 5.8vw, 84px);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    margin-bottom: 18px;
+  }
+  h1.display em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--coral);
+  }
+
+  h2.section-title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 3.4vw, 52px);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+    margin-bottom: 14px;
+    max-width: 720px;
+  }
+  h2.section-title em {
+    font-style: italic;
+    color: var(--violet);
+    font-weight: 400;
+  }
+
+  .section-lead {
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 620px;
+    margin-bottom: 44px;
+    line-height: 1.6;
+  }
+
+  h3 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--cream);
+    margin-bottom: 10px;
+  }
+  h4 {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  p { color: var(--ink-soft); }
+  a { color: var(--coral); text-decoration: none; }
+
+  /* ============================================
+     1. BOAS-VINDAS
+     ============================================ */
+  #boas-vindas {
+    padding-top: 88px;
+    background:
+      linear-gradient(180deg, rgba(94, 105, 197, 0.06), transparent 60%);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 56px;
+    align-items: end;
+    margin-bottom: 56px;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .hero-meta span::before {
+    content: "→ ";
+    color: var(--coral);
+  }
+
+  .greeting-card {
+    padding: 32px;
+    background: linear-gradient(135deg, rgba(94, 105, 197, 0.14), rgba(94, 105, 197, 0.03));
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .greeting-card::after {
+    content: "";
+    position: absolute;
+    bottom: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    border: 1px solid var(--violet);
+    border-radius: 50%;
+    opacity: 0.18;
+  }
+  .greeting-card::before {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    right: -10px;
+    width: 80px;
+    height: 80px;
+    border: 1px solid var(--coral);
+    border-radius: 50%;
+    opacity: 0.3;
+  }
+  .greeting-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 14px;
+  }
+  .greeting-card p.role-pick {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--cream);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .greeting-card .role-pick strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--coral);
+  }
+  .greeting-card .role-pick em {
+    color: var(--violet);
+    font-weight: 500;
+  }
+  .greeting-meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 22px;
+  }
+
+  /* About strip */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 56px;
+  }
+  .about-cell {
+    padding: 28px 26px;
+    background: var(--navy-2);
+  }
+  .about-cell .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 14px;
+  }
+  .about-cell h3 {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .about-cell p { font-size: 14px; line-height: 1.55; }
+
+  /* Foco da semana */
+  .focus-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 56px;
+  }
+  .focus-card {
+    background:
+      linear-gradient(135deg, var(--coral), #e63d12);
+    border-radius: var(--radius-lg);
+    padding: 36px;
+    color: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .focus-card::before {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    background: rgba(252, 255, 240, 0.08);
+    border-radius: 50%;
+  }
+  .focus-week {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .focus-week::after {
+    content: "atualize aqui semanalmente";
+    font-size: 9px;
+    padding: 3px 8px;
+    background: rgba(252, 255, 240, 0.18);
+    border-radius: 20px;
+    letter-spacing: 0.1em;
+  }
+  .focus-title {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 500;
+    line-height: 1.05;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+  }
+  .focus-title em { font-style: italic; opacity: 0.85; }
+  .focus-desc {
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: 0.92;
+    position: relative;
+    z-index: 1;
+    max-width: 90%;
+  }
+
+  .focus-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .focus-side .mini-card {
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .focus-side .mini-card .mini-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 8px;
+  }
+  .focus-side .mini-card p {
+    color: var(--cream);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .focus-side .mini-card .num {
+    font-family: var(--serif);
+    font-size: 42px;
+    color: var(--violet);
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  /* Foco da semana — versão solo (full-width) */
+  .focus-wrap-solo {
+    margin-bottom: 56px;
+  }
+  .focus-wrap-solo .focus-card {
+    max-width: 100%;
+  }
+
+  /* Prioridades · cabeçalho */
+  .events-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 24px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .events-head .integrations {
+    display: flex;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .integrations span {
+    padding: 5px 10px;
+    background: rgba(94, 105, 197, 0.14);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--ink-soft);
+    letter-spacing: 0.08em;
+  }
+  .integrations span::before {
+    content: "○ ";
+    color: var(--mint);
+  }
+
+  /* Filtro por time */
+  .filter-input { position: absolute; opacity: 0; pointer-events: none; }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: rgba(252, 255, 240, 0.025);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+  .filter-chip:hover {
+    color: var(--cream);
+    border-color: var(--line-strong);
+  }
+  #f-todos:checked ~ .filter-chip[for="f-todos"],
+  #f-design:checked ~ .filter-chip[for="f-design"],
+  #f-av:checked ~ .filter-chip[for="f-av"],
+  #f-social:checked ~ .filter-chip[for="f-social"] {
+    background: var(--coral);
+    color: var(--cream);
+    border-color: var(--coral);
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .check-item {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  .check-item:last-child { border-bottom: none; }
+
+  /* Filtro CSS puro — esconde linhas que não batem com o time selecionado */
+  .priorities:has(#f-design:checked) .check-item:not([data-team="design"]),
+  .priorities:has(#f-av:checked) .check-item:not([data-team="av"]),
+  .priorities:has(#f-social:checked) .check-item:not([data-team="social"]) {
+    display: none;
+  }
+
+  .check-item .cb { position: absolute; opacity: 0; pointer-events: none; }
+  .cb-box {
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: border-color 0.15s, background 0.15s;
+    flex-shrink: 0;
+    background: rgba(252, 255, 240, 0.03);
+  }
+  .cb-box::after {
+    content: "";
+    width: 10px;
+    height: 6px;
+    border-left: 2px solid var(--cream);
+    border-bottom: 2px solid var(--cream);
+    transform: rotate(-45deg) translate(1px, -2px);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .cb:checked + .cb-box {
+    background: var(--coral);
+    border-color: var(--coral);
+  }
+  .cb:checked + .cb-box::after { opacity: 1; }
+  .cb-box:hover { border-color: var(--coral); }
+
+  .ci-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ci-title {
+    color: var(--cream);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: color 0.15s, text-decoration 0.15s;
+  }
+  .check-item:has(.cb:checked) .ci-title {
+    color: var(--ink-faint);
+    text-decoration: line-through;
+    text-decoration-color: var(--coral);
+    text-decoration-thickness: 1.5px;
+  }
+  .ci-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ci-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+  }
+  .team-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .team-design { background: rgba(94, 105, 197, 0.2); color: var(--violet); }
+  .team-av { background: rgba(255, 86, 47, 0.16); color: var(--coral); }
+  .team-social { background: rgba(206, 255, 163, 0.16); color: var(--mint); }
+  .team-todos { background: rgba(252, 255, 240, 0.1); color: var(--cream); }
+
+  /* ============================================
+     2. O TIME
+     ============================================ */
+  #o-time { background: rgba(1, 19, 55, 0.6); }
+
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 64px;
+  }
+  .person {
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+  .person-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet), var(--violet-deep));
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cream);
+    flex-shrink: 0;
+    border: 2px solid var(--cream);
+    overflow: hidden;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+  }
+  .person:nth-child(2n) .avatar { background: linear-gradient(135deg, var(--coral), #c93410); }
+  .person:nth-child(3n) .avatar {
+    background: linear-gradient(135deg, var(--mint), #8ad95e);
+    color: var(--navy);
+  }
+  .person h4 {
+    color: var(--cream);
+    font-size: 16px;
+    text-transform: none;
+    letter-spacing: -0.005em;
+    margin-bottom: 2px;
+    font-family: var(--sans);
+    font-weight: 600;
+  }
+  .person .role {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--coral);
+  }
+  .person-data {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .person-data .field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .person-data .field .k {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .person-data .field .v {
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .person-data .field.full { grid-column: 1 / -1; }
+  .person-contact {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .person-contact a {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 8px;
+    background: rgba(94, 105, 197, 0.12);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--ink-soft);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .person-contact a:hover {
+    color: var(--coral);
+    border-color: var(--coral);
+  }
+
+  /* Sobre a Permaneo + valores */
+  .mission-block {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 48px;
+    align-items: start;
+    margin-bottom: 64px;
+    padding: 40px;
+    background: linear-gradient(135deg, rgba(94, 105, 197, 0.1), transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .mission-block h3 {
+    font-size: 30px;
+    margin-bottom: 18px;
+  }
+  .mission-block .mission-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 14px;
+  }
+  .mission-quote {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-weight: 400;
+    border-left: 2px solid var(--coral);
+    padding-left: 20px;
+    margin-bottom: 22px;
+  }
+
+  .values-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .values-list li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+    align-items: start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .values-list li:last-child { border-bottom: none; }
+  .values-list .num {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--coral);
+    line-height: 1;
+    font-style: italic;
+  }
+  .values-list h4 {
+    color: var(--cream);
+    text-transform: none;
+    letter-spacing: -0.005em;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .values-list p { font-size: 14px; }
+
+  /* 10 Mandamentos */
+  .commandments {
+    margin-bottom: 64px;
+  }
+  .cmd-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .cmd-list li {
+    background: var(--navy-2);
+    padding: 22px 24px;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .cmd-num {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--coral);
+    line-height: 1;
+    padding-top: 2px;
+  }
+  .cmd-list strong {
+    display: block;
+    color: var(--cream);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    letter-spacing: -0.005em;
+  }
+  .cmd-list span {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .cmd-daily {
+    margin-top: 24px;
+    padding: 28px 32px;
+    background: linear-gradient(135deg, rgba(206, 255, 163, 0.08), transparent);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--mint);
+    border-radius: var(--radius);
+  }
+  .cmd-daily-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 14px;
+  }
+  .cmd-daily ul {
+    list-style: none;
+    counter-reset: cd;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cmd-daily li {
+    counter-increment: cd;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 10px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .cmd-daily li::before {
+    content: counter(cd) ".";
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--mint);
+    letter-spacing: 0.08em;
+    padding-top: 2px;
+  }
+
+  /* Rituais */
+  .rituals-wrap {
+    margin-bottom: 64px;
+  }
+  .rituals-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .ritual {
+    padding: 22px;
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    border-top: 3px solid var(--violet);
+  }
+  .ritual:nth-child(2) { border-top-color: var(--coral); }
+  .ritual:nth-child(3) { border-top-color: var(--mint); }
+  .ritual:nth-child(4) { border-top-color: var(--cream); }
+  .ritual .when {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+  }
+  .ritual h4 {
+    color: var(--cream);
+    font-size: 17px;
+    margin-bottom: 6px;
+    text-transform: none;
+    letter-spacing: -0.005em;
+    font-family: var(--sans);
+    font-weight: 600;
+  }
+  .ritual p { font-size: 13px; line-height: 1.5; }
+
+  /* Mapa de férias */
+  .vacation-wrap {
+    margin-bottom: 64px;
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px;
+  }
+  .vacation-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 26px;
+  }
+  .vacation-legend {
+    display: flex;
+    gap: 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .vacation-legend span { display: flex; align-items: center; gap: 6px; }
+  .vacation-legend .sw {
+    width: 12px; height: 12px; border-radius: 2px;
+  }
+  .sw-ferias { background: var(--violet); }
+  .sw-dayoff { background: var(--coral); }
+  .sw-feriado { background: var(--mint); }
+
+  .vacation-table {
+    display: grid;
+    grid-template-columns: 130px repeat(12, 1fr);
+    gap: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .vt-head {
+    color: var(--ink-faint);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 6px 0;
+  }
+  .vt-name {
+    color: var(--ink-soft);
+    padding: 10px 0;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--line);
+  }
+  .vt-cell {
+    height: 32px;
+    background: rgba(252, 255, 240, 0.025);
+    border-top: 1px solid var(--line);
+    position: relative;
+  }
+  .vt-cell.ferias { background: var(--violet); }
+  .vt-cell.dayoff { background: var(--coral); }
+  .vt-cell.feriado { background: var(--mint); }
+  .vt-cell.half-l {
+    background: linear-gradient(90deg, var(--violet) 50%, rgba(252, 255, 240, 0.025) 50%);
+  }
+  .vt-cell.half-r {
+    background: linear-gradient(90deg, rgba(252, 255, 240, 0.025) 50%, var(--coral) 50%);
+  }
+
+  /* Onboarding */
+  .onboarding-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .ob-steps {
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px;
+  }
+  .ob-steps h3 { font-size: 22px; margin-bottom: 18px; }
+  .ob-list {
+    list-style: none;
+    counter-reset: ob;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ob-list li {
+    counter-increment: ob;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .ob-list li:last-child { border-bottom: none; }
+  .ob-list li::before {
+    content: counter(ob, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--coral);
+    letter-spacing: 0.1em;
+    padding-top: 2px;
+  }
+  .ob-list strong { color: var(--cream); display: block; margin-bottom: 2px; font-size: 14px; font-weight: 600; }
+  .ob-list p { font-size: 13px; line-height: 1.5; }
+
+  .ob-quote {
+    background: linear-gradient(135deg, rgba(94, 105, 197, 0.12), transparent);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .ob-quote .q {
+    font-family: var(--serif);
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--cream);
+    font-style: italic;
+    margin-bottom: 18px;
+    letter-spacing: -0.01em;
+  }
+  .ob-quote .q::before {
+    content: "“";
+    font-size: 64px;
+    color: var(--coral);
+    line-height: 0;
+    vertical-align: -0.3em;
+    margin-right: 4px;
+  }
+  .ob-quote .att {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* ============================================
+     3. LINKS ÚTEIS
+     ============================================ */
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 56px;
+  }
+  .link-card {
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+    position: relative;
+  }
+  .link-card:hover {
+    border-color: var(--coral);
+    transform: translateY(-2px);
+  }
+  .link-card .lc-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(94, 105, 197, 0.18);
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-weight: 600;
+    color: var(--violet);
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .link-card h4 {
+    color: var(--cream);
+    text-transform: none;
+    letter-spacing: -0.005em;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+  .link-card p { font-size: 12px; color: var(--ink-faint); }
+  .link-card .arr {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    color: var(--ink-faint);
+    font-family: var(--mono);
+    transition: color 0.18s ease, transform 0.18s ease;
+  }
+  .link-card:hover .arr {
+    color: var(--coral);
+    transform: translate(2px, -2px);
+  }
+
+  .docs-strip {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+
+  .doc-list {
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px;
+  }
+  .doc-list h3 { font-size: 22px; margin-bottom: 6px; }
+  .doc-list .sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 22px;
+  }
+  .doc-list ul { list-style: none; display: flex; flex-direction: column; }
+  .doc-list li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .doc-list li:last-child { border-bottom: none; }
+  .doc-list .ext {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--coral);
+    padding: 3px 7px;
+    background: rgba(255, 86, 47, 0.1);
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+  }
+  .doc-list a {
+    color: var(--cream);
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+  .doc-list a:hover { color: var(--coral); }
+  .doc-list .updated {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+  }
+
+  .pedro-card {
+    background:
+      linear-gradient(135deg, var(--violet), var(--violet-deep));
+    border-radius: var(--radius);
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pedro-card::before {
+    content: "PS";
+    position: absolute;
+    top: -30px;
+    right: -10px;
+    font-family: var(--serif);
+    font-size: 220px;
+    font-weight: 700;
+    color: rgba(252, 255, 240, 0.06);
+    line-height: 1;
+    font-style: italic;
+  }
+  .pedro-card .pc-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .pedro-card h3 {
+    color: var(--cream);
+    font-size: 28px;
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .pedro-card .pc-role {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(252, 255, 240, 0.6);
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .pedro-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+  .pedro-links a {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: rgba(1, 19, 55, 0.35);
+    border-radius: 6px;
+    color: var(--cream);
+    font-size: 13px;
+    font-family: var(--mono);
+    letter-spacing: 0.06em;
+    transition: background 0.15s ease;
+  }
+  .pedro-links a:hover { background: rgba(1, 19, 55, 0.6); }
+  .pedro-links a span:last-child { color: var(--mint); }
+
+  /* ============================================
+     4. ATIVIDADES E FLUXOS
+     ============================================ */
+  .squad-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .squad-card {
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .squad-header {
+    padding: 24px 26px 20px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .squad-card:nth-child(1) .squad-header { background: linear-gradient(135deg, rgba(94, 105, 197, 0.18), transparent); }
+  .squad-card:nth-child(2) .squad-header { background: linear-gradient(135deg, rgba(255, 86, 47, 0.16), transparent); }
+  .squad-card:nth-child(3) .squad-header { background: linear-gradient(135deg, rgba(206, 255, 163, 0.12), transparent); }
+
+  .squad-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 10px;
+  }
+  .squad-card:nth-child(2) .squad-eyebrow { color: var(--coral); }
+  .squad-card:nth-child(3) .squad-eyebrow { color: var(--mint); }
+
+  .squad-header h3 {
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+  .squad-header .lead {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .squad-body { padding: 22px 26px; flex: 1; display: flex; flex-direction: column; gap: 22px; }
+
+  .squad-block h4 {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .squad-block h4::before {
+    content: "";
+    width: 12px;
+    height: 1px;
+    background: var(--coral);
+  }
+
+  .pop-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pop-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    background: rgba(252, 255, 240, 0.025);
+    transition: color 0.15s, background 0.15s;
+  }
+  .pop-list a:hover {
+    color: var(--cream);
+    background: rgba(252, 255, 240, 0.05);
+  }
+  .pop-list .icon {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--coral);
+    letter-spacing: 0.08em;
+  }
+
+  .check-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-list li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 10px;
+    align-items: start;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .check-list li::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--violet);
+    border-radius: 3px;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  .squad-card:nth-child(2) .check-list li::before { border-color: var(--coral); }
+  .squad-card:nth-child(3) .check-list li::before { border-color: var(--mint); }
+
+  .ritual-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13px;
+  }
+  .ritual-line:last-child { border-bottom: none; }
+  .ritual-line .name { color: var(--cream); }
+  .ritual-line .freq {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+  }
+
+  /* Calendário de lançamentos */
+  .calendar-wrap {
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 36px;
+    margin-top: 56px;
+  }
+  .calendar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 26px;
+  }
+  .calendar-head h3 { font-size: 26px; }
+  .calendar-head .year {
+    font-family: var(--serif);
+    font-size: 52px;
+    font-weight: 500;
+    color: var(--coral);
+    font-style: italic;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .timeline {
+    position: relative;
+    padding-left: 28px;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .tl-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 22px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    position: relative;
+  }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: -26px;
+    top: 30px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--navy);
+    border: 2px solid var(--violet);
+  }
+  .tl-item.live::before { border-color: var(--coral); background: var(--coral); }
+  .tl-item.done::before { border-color: var(--mint); background: var(--mint); }
+
+  .tl-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    min-width: 80px;
+  }
+  .tl-content h4 {
+    color: var(--cream);
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .tl-content p {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .tl-status {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 4px;
+  }
+  .st-planejamento { background: rgba(94, 105, 197, 0.18); color: var(--violet); }
+  .st-execucao { background: rgba(255, 86, 47, 0.16); color: var(--coral); }
+  .st-concluido { background: rgba(206, 255, 163, 0.14); color: var(--mint); }
+
+  /* ============================================
+     Footer
+     ============================================ */
+  .pg-footer {
+    padding: 56px;
+    text-align: center;
+    border-top: 1px solid var(--line);
+    background: rgba(1, 19, 55, 0.8);
+  }
+  .pg-footer .mark {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .pg-footer .mark em { color: var(--coral); }
+  .pg-footer p {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* ============================================
+     Responsivo
+     ============================================ */
+  @media (max-width: 1100px) {
+    .hero, .docs-strip, .mission-block, .onboarding-wrap { grid-template-columns: 1fr; }
+    .links-grid, .people-grid, .squad-tabs, .cmd-list { grid-template-columns: repeat(2, 1fr); }
+    .rituals-grid { grid-template-columns: repeat(2, 1fr); }
+    .about-grid { grid-template-columns: 1fr; }
+    .vacation-table { grid-template-columns: 110px repeat(12, 1fr); font-size: 10px; }
+  }
+
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: relative;
+      height: auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 18px;
+    }
+    .sidebar .nav-group { display: none; }
+    .sidebar-footer { display: none; }
+    section { padding: 56px 24px 72px; }
+    .links-grid, .people-grid, .squad-tabs, .rituals-grid, .cmd-list { grid-template-columns: 1fr; }
+    .event-row { grid-template-columns: 70px 1fr; gap: 14px; }
+    .event-row .event-tag, .event-row .event-prio { grid-column: 2; }
+    .vacation-wrap { overflow-x: auto; }
+    .vacation-table { min-width: 720px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============================================
+       SIDEBAR
+       ============================================ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-mark">Time de <em>Branding</em></div>
+      </div>
+      <div class="brand-sub">Permaneo · Central do Time</div>
+    </div>
+
+    <nav class="nav-group">
+      <div class="nav-label">Navegação</div>
+      <div class="nav">
+        <a href="#boas-vindas" class="active"><span class="dot"></span>Boas-vindas</a>
+        <a href="#o-time"><span class="dot"></span>O time</a>
+        <a href="#links"><span class="dot"></span>Links úteis</a>
+        <a href="#atividades"><span class="dot"></span>Atividades & fluxos</a>
+      </div>
+    </nav>
+
+    <nav class="nav-group">
+      <div class="nav-label">Atalhos rápidos</div>
+      <div class="nav">
+        <a href="#foco-semana">Foco da semana</a>
+        <a href="#agenda">Prioridades</a>
+        <a href="#mapa-ferias">Mapa de férias</a>
+        <a href="#calendario-lancamentos">Calendário de lançamentos</a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <strong>Quem mantém</strong><br/>
+      Time de Branding<br/>
+      Atualize quando precisar.
+    </div>
+  </aside>
+
+  <!-- ============================================
+       MAIN
+       ============================================ -->
+  <main>
+
+    <!-- ============================================
+         1. BOAS-VINDAS
+         ============================================ -->
+    <section id="boas-vindas">
+      <div class="hero">
+        <div>
+          <div class="hero-meta">
+            <span>Quarta-feira</span>
+            <span>Você está em Casa</span>
+            <span>Central interna</span>
+          </div>
+          <h1 class="display">Olá,<br/><em>permabuilder</em> /<br/>permadefender.</h1>
+        </div>
+
+        <div class="greeting-card">
+          <p class="role-pick">Somos <strong>permabuilders</strong> porque construímos a marca todo dia — e somos <em>permadefenders</em> porque é o nosso time que defende a Permaneo lá fora.</p>
+          <div class="greeting-meta">Permaneo · Permanecer · Permanência</div>
+        </div>
+      </div>
+
+      <!-- Sobre a central -->
+      <div class="about-grid">
+        <div class="about-cell">
+          <div class="label">Objetivo</div>
+          <h3>Um lugar só.</h3>
+          <p>Reunir num único endereço o que o time de branding precisa pra rodar a semana — quem somos, onde estão as coisas, como a gente faz. Pra ninguém ficar caçando link no Slack às 23h.</p>
+        </div>
+        <div class="about-cell">
+          <div class="label">Como usar</div>
+          <h3>Comece pelo foco.</h3>
+          <p>Toda segunda, abra aqui. Leia o foco da semana, confira os próximos eventos, veja se sua área tem checklist pendente. No resto da semana, use como mapa: documento, POP, link, contato.</p>
+        </div>
+        <div class="about-cell">
+          <div class="label">Quem mantém</div>
+          <h3>Time de Branding.</h3>
+          <p>Esta central é viva — se algo está desatualizado, errado ou faltando, avise no canal #branding-central ou edite direto. A regra é simples: deixe melhor do que encontrou.</p>
+        </div>
+      </div>
+
+      <!-- ✏️ EDITAR SEMANALMENTE · FOCO DA SEMANA -->
+      <div id="foco-semana" class="focus-wrap-solo">
+        <div class="focus-card">
+          <div class="focus-week">Semana de 19 a 23 · maio / 2026</div>
+          <div class="focus-title">Fechar a <em>identidade</em> do<br/>próximo lançamento.</div>
+          <div class="focus-desc">A semana tem um norte: chegar na sexta com a identidade visual aprovada pelo Pedro e o briefing dos primeiros assets pronto pra entrar em produção. Tudo o que não for isso é secundário.</div>
+        </div>
+      </div>
+      <!-- ✏️ FIM · FOCO DA SEMANA -->
+
+      <!-- ✏️ EDITAR SEMANALMENTE · PRIORIDADES (checklist) -->
+      <div id="agenda" class="priorities">
+        <div class="events-head">
+          <div>
+            <div class="section-tag">Prioridades da semana</div>
+            <h2 class="section-title">O que está <em>na frente</em> da gente.</h2>
+          </div>
+          <div class="integrations">
+            <span>Google Agenda</span>
+            <span>ClickUp</span>
+            <span>Atualização automática</span>
+          </div>
+        </div>
+
+        <!-- Filtro por time (CSS puro, via radio inputs ocultos) -->
+        <div class="filter-bar">
+          <input type="radio" id="f-todos" name="filtro" class="filter-input" checked>
+          <input type="radio" id="f-design" name="filtro" class="filter-input">
+          <input type="radio" id="f-av" name="filtro" class="filter-input">
+          <input type="radio" id="f-social" name="filtro" class="filter-input">
+
+          <label for="f-todos" class="filter-chip">Todos</label>
+          <label for="f-design" class="filter-chip">Design</label>
+          <label for="f-av" class="filter-chip">Audiovisual</label>
+          <label for="f-social" class="filter-chip">Social</label>
+        </div>
+
+        <ul class="checklist">
+          <li class="check-item" data-team="design">
+            <input type="checkbox" id="c1" class="cb">
+            <label for="c1" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Aprovar identidade do lançamento com o Pedro</div>
+              <div class="ci-meta"><span class="team-tag team-design">Design</span><span class="ci-date">21 · mai</span></div>
+            </div>
+          </li>
+          <li class="check-item" data-team="design">
+            <input type="checkbox" id="c2" class="cb">
+            <label for="c2" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Fechar moodboard, paleta e aplicação em peça real</div>
+              <div class="ci-meta"><span class="team-tag team-design">Design</span><span class="ci-date">até 21 · mai</span></div>
+            </div>
+          </li>
+          <li class="check-item" data-team="av">
+            <input type="checkbox" id="c3" class="cb">
+            <label for="c3" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Roteiro dos primeiros vídeos do lançamento</div>
+              <div class="ci-meta"><span class="team-tag team-av">Audiovisual</span><span class="ci-date">até 26 · mai</span></div>
+            </div>
+          </li>
+          <li class="check-item" data-team="av">
+            <input type="checkbox" id="c4" class="cb">
+            <label for="c4" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Confirmar estúdio e equipe pra gravação do dia 28</div>
+              <div class="ci-meta"><span class="team-tag team-av">Audiovisual</span><span class="ci-date">28 · mai</span></div>
+            </div>
+          </li>
+          <li class="check-item" data-team="social">
+            <input type="checkbox" id="c5" class="cb">
+            <label for="c5" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Calendário editorial da semana de lançamento</div>
+              <div class="ci-meta"><span class="team-tag team-social">Social</span><span class="ci-date">até 22 · mai</span></div>
+            </div>
+          </li>
+          <li class="check-item" data-team="social">
+            <input type="checkbox" id="c6" class="cb">
+            <label for="c6" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Pauta de aquecimento no Instagram (3 carrosséis)</div>
+              <div class="ci-meta"><span class="team-tag team-social">Social</span><span class="ci-date">23 · mai</span></div>
+            </div>
+          </li>
+          <li class="check-item" data-team="todos">
+            <input type="checkbox" id="c7" class="cb">
+            <label for="c7" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Retro + planning da semana</div>
+              <div class="ci-meta"><span class="team-tag team-todos">Todos</span><span class="ci-date">23 · mai · 16h</span></div>
+            </div>
+          </li>
+          <li class="check-item" data-team="todos">
+            <input type="checkbox" id="c8" class="cb">
+            <label for="c8" class="cb-box"></label>
+            <div class="ci-body">
+              <div class="ci-title">Confirmar presença no encontro presencial de 04 · jun</div>
+              <div class="ci-meta"><span class="team-tag team-todos">Todos</span><span class="ci-date">até 30 · mai</span></div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================
+         2. O TIME
+         ============================================ -->
+    <section id="o-time">
+      <div class="section-tag">As pessoas</div>
+      <h2 class="section-title">O melhor time de <em>Branding e Criação</em><br/>— do planeta Terra e região 🌏✨</h2>
+      <p class="section-lead">Aqui mora a parte humana da Permaneo. Quem é, o que faz, como é o jeito de cada um trabalhar. Antes de mandar mensagem, dá uma olhada — economiza tempo e evita ruído.</p>
+
+      <!-- ✏️ EDITAR QUANDO HOUVER MUDANÇA · PESSOAS DO TIME
+           Para adicionar foto: trocar <div class="avatar">XX</div> por
+           <div class="avatar"><img src="LINK_DA_FOTO" alt="Nome"></div>
+           Foto ideal: quadrada, 200x200px ou mais. Pode ser URL pública do Drive. -->
+      <div class="people-grid">
+
+        <div class="person">
+          <div class="person-head">
+            <div class="avatar">PS</div>
+            <div>
+              <h4>Pedro Sobral</h4>
+              <div class="role">Fundador · O especialista</div>
+            </div>
+          </div>
+          <div class="person-data">
+            <div class="field full">
+              <span class="k">MAPP</span>
+              <span class="v">Comunicador / Estrategista — pensa em voz alta, decide rápido, valoriza quem traz problema com solução.</span>
+            </div>
+            <div class="field full">
+              <span class="k">Como trabalhar com ele</span>
+              <span class="v">Direto ao ponto. Contexto curto, opção A ou B, prazo. Evite reuniões longas, prefira recados em vídeo curto.</span>
+            </div>
+            <div class="field"><span class="k">Aniversário</span><span class="v">14 / out</span></div>
+            <div class="field"><span class="k">Casa desde</span><span class="v">Fundador</span></div>
+          </div>
+          <div class="person-contact">
+            <a href="#">Slack</a><a href="#">E-mail</a><a href="#">WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="person-head">
+            <div class="avatar">MR</div>
+            <div>
+              <h4>Mari R.</h4>
+              <div class="role">Coordenação de Conteúdo</div>
+            </div>
+          </div>
+          <div class="person-data">
+            <div class="field full">
+              <span class="k">MAPP</span>
+              <span class="v">Idealizadora / Executora — instinto editorial forte, gosta de cocriar copy e iterar até o texto soar humano.</span>
+            </div>
+            <div class="field full">
+              <span class="k">Como trabalhar com ela</span>
+              <span class="v">Mande briefing escrito (Big Idea, Objetivo, CTA). Faz proposta, evolui em pares. Não curte aprovação verbal.</span>
+            </div>
+            <div class="field"><span class="k">Aniversário</span><span class="v">— / —</span></div>
+            <div class="field"><span class="k">Casa desde</span><span class="v">— / —</span></div>
+          </div>
+          <div class="person-contact">
+            <a href="#">Slack</a><a href="#">E-mail</a><a href="#">Notion</a>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="person-head">
+            <div class="avatar">DL</div>
+            <div>
+              <h4>Design Lead</h4>
+              <div class="role">Design · Liderança</div>
+            </div>
+          </div>
+          <div class="person-data">
+            <div class="field full">
+              <span class="k">MAPP</span>
+              <span class="v">Executor / Realizador — precisa de moodboard antes de qualquer decisão. Aprova rápido quando o briefing está bom.</span>
+            </div>
+            <div class="field full">
+              <span class="k">Como trabalhar com ele</span>
+              <span class="v">Referências visuais sempre. Briefing sem referência volta. Aceita feedback no Figma, não em áudio.</span>
+            </div>
+            <div class="field"><span class="k">Aniversário</span><span class="v">— / —</span></div>
+            <div class="field"><span class="k">Casa desde</span><span class="v">— / —</span></div>
+          </div>
+          <div class="person-contact">
+            <a href="#">Slack</a><a href="#">Figma</a><a href="#">E-mail</a>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="person-head">
+            <div class="avatar">AV</div>
+            <div>
+              <h4>Líder Audiovisual</h4>
+              <div class="role">Audiovisual · Liderança</div>
+            </div>
+          </div>
+          <div class="person-data">
+            <div class="field full">
+              <span class="k">MAPP</span>
+              <span class="v">Realizador / Estrategista — orquestra cronograma de gravação, pensa em entrega antes de tudo.</span>
+            </div>
+            <div class="field full">
+              <span class="k">Como trabalhar com ele</span>
+              <span class="v">Roteiro fechado 72h antes da gravação. Mudança de última hora só com justificativa clara.</span>
+            </div>
+            <div class="field"><span class="k">Aniversário</span><span class="v">— / —</span></div>
+            <div class="field"><span class="k">Casa desde</span><span class="v">— / —</span></div>
+          </div>
+          <div class="person-contact">
+            <a href="#">Slack</a><a href="#">E-mail</a><a href="#">Drive</a>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="person-head">
+            <div class="avatar">SC</div>
+            <div>
+              <h4>Social Coord.</h4>
+              <div class="role">Social · Coordenação</div>
+            </div>
+          </div>
+          <div class="person-data">
+            <div class="field full">
+              <span class="k">MAPP</span>
+              <span class="v">Comunicador / Idealizador — fala fluentemente "internet", testa formato novo toda semana.</span>
+            </div>
+            <div class="field full">
+              <span class="k">Como trabalhar com ele</span>
+              <span class="v">Calendário editorial fechado na sexta da semana anterior. Última hora só em janela de oportunidade real.</span>
+            </div>
+            <div class="field"><span class="k">Aniversário</span><span class="v">— / —</span></div>
+            <div class="field"><span class="k">Casa desde</span><span class="v">— / —</span></div>
+          </div>
+          <div class="person-contact">
+            <a href="#">Slack</a><a href="#">Instagram</a><a href="#">E-mail</a>
+          </div>
+        </div>
+
+        <div class="person">
+          <div class="person-head">
+            <div class="avatar">+</div>
+            <div>
+              <h4>Adicionar pessoa</h4>
+              <div class="role">Espaço aberto</div>
+            </div>
+          </div>
+          <div class="person-data">
+            <div class="field full">
+              <span class="k">Quando alguém novo entra</span>
+              <span class="v">Cria-se um card aqui no primeiro dia, antes mesmo do acesso aos sistemas. É a primeira parte do onboarding — a pessoa se apresenta para o time, não o time descobre quem é depois.</span>
+            </div>
+            <div class="field full">
+              <span class="k">Modelo</span>
+              <span class="v">Nome, cargo, MAPP, jeito de trabalhar, aniversário, casa desde, 3 canais de contato.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sobre a Permaneo · Valores do Grupo + Mandamentos do Time -->
+      <div class="mission-block">
+        <div>
+          <div class="mission-tag">Sobre a Permaneo</div>
+          <h3>O nome diz tudo, em latim:<br/><em style="color: var(--coral); font-style: italic;">permanecer.</em></h3>
+          <p style="font-size: 14px;">A Permaneo existe pra construir marcas que duram. Não a próxima moda — o que fica em pé quando a moda passa. É um trabalho que pede paciência, ofício e um time que se importa.</p>
+          <p class="mission-quote" style="margin-top: 24px;">O time de Branding e Criação é quem garante que cada peça, cada palavra e cada vídeo sustente o nome que a casa carrega.</p>
+        </div>
+        <div>
+          <h4 style="margin-bottom: 18px;">Valores do Grupo Permaneo</h4>
+          <ol class="values-list">
+            <li>
+              <span class="num">i</span>
+              <div>
+                <h4 style="text-transform: none; letter-spacing: -0.005em;">Verdade</h4>
+                <p>Caminhar na linha da Verdade e buscá-la sempre. Agir com integridade e justiça em todas as situações. Cultivar a ética e a transparência, construindo confiança e respeito em todas as relações.</p>
+              </div>
+            </li>
+            <li>
+              <span class="num">ii</span>
+              <div>
+                <h4 style="text-transform: none; letter-spacing: -0.005em;">Buscar o extraordinário</h4>
+                <p>Não se contentar com o medíocre. O nível aqui é sempre #subido. Focar nos detalhes que realmente importam pra fazer a diferença. Geramos resultados que encantam.</p>
+              </div>
+            </li>
+            <li>
+              <span class="num">iii</span>
+              <div>
+                <h4 style="text-transform: none; letter-spacing: -0.005em;">Jogar com o X</h4>
+                <p>Estar sempre uma demanda à frente. Ser autorresponsável, proativo e recusar posturas passivas diante dos desafios. Manter organização e rotina, prever problemas, não aceitar posturas vitimistas.</p>
+              </div>
+            </li>
+            <li>
+              <span class="num">iv</span>
+              <div>
+                <h4 style="text-transform: none; letter-spacing: -0.005em;">Decidir com dados</h4>
+                <p>Procurar fatos e contextos para fundamentar nossas ações de forma inteligente. Conferir sempre se os dados estão corretos. Lembremos: pior do que não ter dado, é ter um dado errado.</p>
+              </div>
+            </li>
+            <li>
+              <span class="num">v</span>
+              <div>
+                <h4 style="text-transform: none; letter-spacing: -0.005em;">Comunicação PRO</h4>
+                <p>Entender o que precisa ser comunicado. Dominar a arte de escrever e falar bem, respeitando as normas da língua portuguesa. Desenvolver narrativas lógicas e coerentes, mesmo para quem não está a par da situação. Escolher os meios, tons e formatos mais adequados pra cada comunicação. Comunicar-se com clareza e eficácia.</p>
+              </div>
+            </li>
+            <li>
+              <span class="num">vi</span>
+              <div>
+                <h4 style="text-transform: none; letter-spacing: -0.005em;">Crescer ou morrer</h4>
+                <p>Recusar qualquer tipo de estagnação. Acreditar que o que não está crescendo, está morrendo. Encarar o desenvolvimento pessoal e dos projetos como essencial pra permanência e prosperidade.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 10 Mandamentos do time -->
+      <div class="commandments">
+        <div class="section-tag" style="color: var(--mint);">Os 10 Mandamentos · Branding + Criação</div>
+        <h2 class="section-title">Como a gente <em>se porta</em><br/>dentro da casa.</h2>
+        <p class="section-lead">Resumo de bolso de como a gente se comporta no dia a dia. Não é regra de cumprir por cumprir — é o nosso jeito de fazer. Quando bater dúvida, volte aqui.</p>
+
+        <ol class="cmd-list">
+          <li><span class="cmd-num">01</span><div><strong>Dizer a Verdade</strong><span>Diga a verdade, sempre — mesmo quando ela desafia preferências ou padrões.</span></div></li>
+          <li><span class="cmd-num">02</span><div><strong>Buscar o Extraordinário</strong><span>Não se contente com o medíocre. O nível aqui é sempre #subido.</span></div></li>
+          <li><span class="cmd-num">03</span><div><strong>Decidir com Dados</strong><span>Crie com sensibilidade artística, siga o feeling… mas decida com os dados.</span></div></li>
+          <li><span class="cmd-num">04</span><div><strong>Comunicação PRO</strong><span>Busque alinhamento constante entre vocês e outras áreas, com clareza e organização. Certifique-se de que a mensagem foi compreendida.</span></div></li>
+          <li><span class="cmd-num">05</span><div><strong>Crescer ou Morrer</strong><span>Se não estamos inovando, estamos deixando coisas ficando para trás. Evoluir é nosso compromisso.</span></div></li>
+          <li><span class="cmd-num">06</span><div><strong>Jogar com o X</strong><span>Seja proativo. Não espere o problema aparecer — antecipe e traga a solução.</span></div></li>
+          <li><span class="cmd-num">07</span><div><strong>Explorar pra expandir</strong><span>Seja curioso. Procure referências em outros nichos, explore possibilidades. Compartilhe sempre.</span></div></li>
+          <li><span class="cmd-num">08</span><div><strong>Ser CRICRI</strong><span>CRIativo CRIterioso. Se acha que dá pra melhorar, aponte. Tudo que fazemos carrega seu nome. Honre-o.</span></div></li>
+          <li><span class="cmd-num">09</span><div><strong>Ser Stalker</strong><span>Para criar pros nossos especialistas, precisamos consumir o que ele faz. Entender como eles pensam.</span></div></li>
+          <li><span class="cmd-num">10</span><div><strong>Esgotar alternativas</strong><span>Prefira sempre dizer "não sei (ainda)" do que "não dá". Peça ajuda sempre 🖤</span></div></li>
+        </ol>
+
+        <div class="cmd-daily">
+          <div class="cmd-daily-label">Lembrete diário</div>
+          <ul>
+            <li>Estejam 100% presentes quando estiverem falando com quem quer que seja.</li>
+            <li>Sejam generosos e aceitem críticas uns dos outros de forma gentil.</li>
+            <li>Não desistam ou se desesperem: sempre existe uma saída.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Rituais -->
+      <div class="rituals-wrap">
+        <div class="section-tag">Rituais</div>
+        <h2 class="section-title">As <em>batidas</em> da semana.</h2>
+        <p class="section-lead">Não tem mistério: ritual é o que vira hábito de time. Estes são os encontros fixos, todo mundo na agenda. Faltou três vezes seguidas, conversa com a coordenação.</p>
+        <div class="rituals-grid">
+          <div class="ritual">
+            <div class="when">Segunda · 10h</div>
+            <h4>Weekly de branding</h4>
+            <p>30 minutos. Cada área abre a semana com 1 foco e 1 dependência. Nada além disso.</p>
+          </div>
+          <div class="ritual">
+            <div class="when">Quarta · 14h</div>
+            <h4>Mid-week criativo</h4>
+            <p>Hora de mostrar o trabalho meio-pronto. Feedback honesto, ego no bolso, marca primeiro.</p>
+          </div>
+          <div class="ritual">
+            <div class="when">Sexta · 16h</div>
+            <h4>Retro + planning</h4>
+            <p>O que rolou, o que travou, o que vai pra próxima. Termina com agenda da semana fechada.</p>
+          </div>
+          <div class="ritual">
+            <div class="when">Mensal</div>
+            <h4>Café com o Pedro</h4>
+            <p>Última quinta do mês, 17h. Sem pauta. Conversa solta, time e fundador na mesma mesa.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mapa de férias -->
+      <!-- ✏️ EDITAR CONFORME NECESSÁRIO · MAPA DE FÉRIAS
+           Para marcar um mês: troque <div class="vt-cell"></div> por
+           <div class="vt-cell ferias"></div> (roxo), .dayoff (laranja) ou .feriado (verde) -->
+      <div id="mapa-ferias" class="vacation-wrap">
+        <div class="vacation-head">
+          <div>
+            <div class="section-tag">Mapa de férias & dayoffs</div>
+            <h3>Quem está fora, <span style="color: var(--coral); font-style: italic; font-family: var(--serif);">quando</span>.</h3>
+          </div>
+          <div class="vacation-legend">
+            <span><span class="sw sw-ferias"></span>Férias</span>
+            <span><span class="sw sw-dayoff"></span>Day off</span>
+            <span><span class="sw sw-feriado"></span>Feriado</span>
+          </div>
+        </div>
+
+        <div class="vacation-table">
+          <div></div>
+          <div class="vt-head">Jan</div><div class="vt-head">Fev</div><div class="vt-head">Mar</div>
+          <div class="vt-head">Abr</div><div class="vt-head">Mai</div><div class="vt-head">Jun</div>
+          <div class="vt-head">Jul</div><div class="vt-head">Ago</div><div class="vt-head">Set</div>
+          <div class="vt-head">Out</div><div class="vt-head">Nov</div><div class="vt-head">Dez</div>
+
+          <div class="vt-name">Pedro Sobral</div>
+          <div class="vt-cell"></div><div class="vt-cell ferias"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell dayoff"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell ferias"></div>
+
+          <div class="vt-name">Mari R.</div>
+          <div class="vt-cell ferias"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell ferias"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+
+          <div class="vt-name">Design Lead</div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell dayoff"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell ferias"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell dayoff"></div><div class="vt-cell"></div>
+
+          <div class="vt-name">Líder Audiovisual</div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell ferias"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell ferias"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+
+          <div class="vt-name">Social Coord.</div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell dayoff"></div><div class="vt-cell"></div>
+          <div class="vt-cell ferias"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell"></div>
+
+          <div class="vt-name">Feriados nacionais</div>
+          <div class="vt-cell feriado"></div><div class="vt-cell feriado"></div><div class="vt-cell"></div>
+          <div class="vt-cell feriado"></div><div class="vt-cell feriado"></div><div class="vt-cell feriado"></div>
+          <div class="vt-cell"></div><div class="vt-cell"></div><div class="vt-cell feriado"></div>
+          <div class="vt-cell feriado"></div><div class="vt-cell feriado"></div><div class="vt-cell feriado"></div>
+        </div>
+      </div>
+
+      <!-- Onboarding -->
+      <div class="onboarding-wrap">
+        <div class="ob-steps">
+          <div class="section-tag">Onboarding</div>
+          <h3>Primeiros <em style="color: var(--coral); font-family: var(--serif); font-style: italic;">15 dias</em> na casa.</h3>
+          <ol class="ob-list">
+            <li><div><strong>Dia 1 — Recebe o kit + acessos</strong><p>Notebook, kit Permaneo, e-mail, Slack, Drive, ClickUp, Figma (se for o caso). Crie seu card na seção "O time".</p></div></li>
+            <li><div><strong>Dia 2 — Mergulho na marca</strong><p>Leia o Manual de Tom de Voz, o Content Guidebook e a Mineração de Lives. Anote dúvidas — elas viram pauta da semana 2.</p></div></li>
+            <li><div><strong>Dia 3 a 5 — Sombra de uma área</strong><p>Você acompanha design, audiovisual ou social por um dia cada. Não precisa entregar nada. Só observe e pergunte.</p></div></li>
+            <li><div><strong>Semana 2 — Primeira entrega assistida</strong><p>Pega um pedaço pequeno de um projeto real, com um padrinho/madrinha do time. Entrega na sexta.</p></div></li>
+            <li><div><strong>Dia 15 — Conversa com a coordenação</strong><p>Bate-papo de 30 min. O que surpreendeu, o que travou, o que ainda não fez sentido. Aqui ajustamos o que precisa.</p></div></li>
+          </ol>
+        </div>
+
+        <div class="ob-quote">
+          <p class="q">A Permaneo não é um time grande. Cada pessoa que entra vira parte da marca no segundo dia.</p>
+          <div class="att">— Pedro Sobral · primeira semana de qualquer novo permabuilder</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         3. LINKS ÚTEIS
+         ============================================ -->
+    <section id="links">
+      <div class="section-tag">Links úteis</div>
+      <h2 class="section-title">O que você <em>vai abrir</em><br/>toda semana.</h2>
+      <p class="section-lead">Atalhos pra ferramentas, docs e canais que o time usa de verdade. Se um link aqui está quebrado ou desatualizado, é sinal de que ninguém checou faz tempo — avise no Slack ou conserte.</p>
+
+      <!-- ✏️ EDITAR · LINKS ÚTEIS
+           Trocar href="#" pela URL real. As "iniciais" no .lc-icon podem virar
+           um logo: <div class="lc-icon"><img src="logo.png" alt=""></div> -->
+      <div class="links-grid">
+        <a href="#" class="link-card">
+          <div class="lc-icon">Dr</div>
+          <h4>Google Drive · Branding</h4>
+          <p>Pasta-mãe. Tudo o que sair daqui passou por aprovação.</p>
+          <span class="arr">↗</span>
+        </a>
+        <a href="#" class="link-card">
+          <div class="lc-icon">Fg</div>
+          <h4>Figma · Sistema de marca</h4>
+          <p>Componentes, paleta, tipografia, aplicações.</p>
+          <span class="arr">↗</span>
+        </a>
+        <a href="#" class="link-card">
+          <div class="lc-icon">Cu</div>
+          <h4>ClickUp · Pipeline</h4>
+          <p>Tarefas vivas, sprints, calendário de lançamentos.</p>
+          <span class="arr">↗</span>
+        </a>
+        <a href="#" class="link-card">
+          <div class="lc-icon">Sl</div>
+          <h4>Slack · #branding</h4>
+          <p>Conversas rápidas. Decisão importante? Migra pro Drive.</p>
+          <span class="arr">↗</span>
+        </a>
+        <a href="#" class="link-card">
+          <div class="lc-icon">No</div>
+          <h4>Notion · Wiki</h4>
+          <p>Documentação longa, decisões registradas, retros.</p>
+          <span class="arr">↗</span>
+        </a>
+        <a href="#" class="link-card">
+          <div class="lc-icon">Yt</div>
+          <h4>YouTube · Pedro Sobral</h4>
+          <p>Canal principal. Use como referência de tom e voz.</p>
+          <span class="arr">↗</span>
+        </a>
+        <a href="#" class="link-card">
+          <div class="lc-icon">Ig</div>
+          <h4>Instagram · @pedrosobral</h4>
+          <p>Onde a marca conversa todo dia com a comunidade.</p>
+          <span class="arr">↗</span>
+        </a>
+        <a href="#" class="link-card">
+          <div class="lc-icon">Mt</div>
+          <h4>Meta Business · Anúncios</h4>
+          <p>Gestor de campanhas. Acesso só pra time autorizado.</p>
+          <span class="arr">↗</span>
+        </a>
+      </div>
+
+      <!-- Docs padrão + Pedro -->
+      <div class="docs-strip">
+        <div class="doc-list">
+          <h3>Documentos padrão</h3>
+          <p class="sub">A base — abra primeiro, decida depois.</p>
+          <ul>
+            <li><span class="ext">PDF</span><a href="#">Manual de Tom de Voz · Permaneo</a><span class="updated">atualizado · 03/26</span></li>
+            <li><span class="ext">PDF</span><a href="#">Identidade Visual · rebranding</a><span class="updated">atualizado · 04/26</span></li>
+            <li><span class="ext">DOC</span><a href="#">Content Guidebook</a><span class="updated">atualizado · 02/26</span></li>
+            <li><span class="ext">DOC</span><a href="#">Mineração de Lives · arquivo vivo</a><span class="updated">semanal</span></li>
+            <li><span class="ext">XLS</span><a href="#">Calendário editorial · ano corrente</a><span class="updated">semanal</span></li>
+            <li><span class="ext">DOC</span><a href="#">Modelo de briefing · todas as áreas</a><span class="updated">atualizado · 01/26</span></li>
+            <li><span class="ext">DOC</span><a href="#">Política de aprovação · marca</a><span class="updated">atualizado · 03/26</span></li>
+          </ul>
+        </div>
+
+        <div class="pedro-card">
+          <div class="pc-tag">O especialista</div>
+          <h3>Pedro Sobral</h3>
+          <div class="pc-role">Marketing digital · Tráfego pago · Fundador</div>
+          <div class="pedro-links">
+            <a href="#"><span>Canal no YouTube</span><span>↗</span></a>
+            <a href="#"><span>Instagram pessoal</span><span>↗</span></a>
+            <a href="#"><span>Newsletter Laboratório de Tráfego</span><span>↗</span></a>
+            <a href="#"><span>Comunidade Subido</span><span>↗</span></a>
+            <a href="#"><span>Curso de Sobrancelha de Tráfego (CST)</span><span>↗</span></a>
+            <a href="#"><span>Press kit · materiais oficiais</span><span>↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         4. ATIVIDADES E FLUXOS
+         ============================================ -->
+    <section id="atividades">
+      <div class="section-tag">Atividades & fluxos</div>
+      <h2 class="section-title">Cada área, seu<br/><em>jeito</em> de fazer.</h2>
+      <p class="section-lead">Três áreas — Design, Audiovisual e Social — com responsabilidades, POPs e rituais próprios. Áreas diferentes, marca igual. Quem cruza área lê o POP da outra antes de pedir.</p>
+
+      <div class="squad-tabs">
+
+        <!-- DESIGN -->
+        <div class="squad-card">
+          <div class="squad-header">
+            <div class="squad-eyebrow">Área</div>
+            <h3>Design</h3>
+            <p class="lead">Identidade visual, peças estáticas, sistema de marca, materiais de evento.</p>
+          </div>
+          <div class="squad-body">
+            <div class="squad-block">
+              <h4>POPs & documentos</h4>
+              <ul class="pop-list">
+                <li><a href="#"><span>POP · briefing de peça gráfica</span><span class="icon">v3</span></a></li>
+                <li><a href="#"><span>POP · revisão e aprovação</span><span class="icon">v2</span></a></li>
+                <li><a href="#"><span>Guia · uso do Figma na Permaneo</span><span class="icon">v1</span></a></li>
+                <li><a href="#"><span>Checklist · entrega final</span><span class="icon">v4</span></a></li>
+              </ul>
+            </div>
+
+            <div class="squad-block">
+              <h4>Nossas responsabilidades</h4>
+              <ul class="check-list">
+                <li>Sistema visual de cada lançamento (identidade, paleta de campanha, tipografia)</li>
+                <li>Peças estáticas: carrosséis, e-mails, capas de YouTube, banners</li>
+                <li>Materiais para eventos presenciais (sinalização, totem, brindes)</li>
+                <li>Manutenção do sistema de marca no Figma e no Drive</li>
+                <li>Aprovação técnica de peças vindas de freelas/parceiros</li>
+              </ul>
+            </div>
+
+            <div class="squad-block">
+              <h4>Rituais próprios</h4>
+              <div class="ritual-line"><span class="name">Crit interno</span><span class="freq">Terças · 11h</span></div>
+              <div class="ritual-line"><span class="name">Limpeza de Figma</span><span class="freq">Última sexta do mês</span></div>
+              <div class="ritual-line"><span class="name">Estudo de referência</span><span class="freq">Quintas · 17h</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUDIOVISUAL -->
+        <div class="squad-card">
+          <div class="squad-header">
+            <div class="squad-eyebrow">Área</div>
+            <h3>Audiovisual</h3>
+            <p class="lead">Vídeo, foto, áudio. Da pré-produção ao entregue. Estúdio e externa.</p>
+          </div>
+          <div class="squad-body">
+            <div class="squad-block">
+              <h4>POPs & documentos</h4>
+              <ul class="pop-list">
+                <li><a href="#"><span>POP · cronograma de gravação</span><span class="icon">v2</span></a></li>
+                <li><a href="#"><span>POP · edição e revisão</span><span class="icon">v3</span></a></li>
+                <li><a href="#"><span>Guia · setup do estúdio</span><span class="icon">v1</span></a></li>
+                <li><a href="#"><span>Checklist · entrega de vídeo</span><span class="icon">v5</span></a></li>
+                <li><a href="#"><span>Roteiro padrão · YouTube</span><span class="icon">v2</span></a></li>
+              </ul>
+            </div>
+
+            <div class="squad-block">
+              <h4>Nossas responsabilidades</h4>
+              <ul class="check-list">
+                <li>Vídeos longos pro YouTube do Pedro (1 a 2 por semana)</li>
+                <li>Cortes verticais pra Reels, Shorts e TikTok</li>
+                <li>Captação em eventos presenciais e bastidores</li>
+                <li>Foto oficial de time, fotos para o Press Kit</li>
+                <li>Backup e organização do arquivo bruto no Drive (a vida toda)</li>
+              </ul>
+            </div>
+
+            <div class="squad-block">
+              <h4>Rituais próprios</h4>
+              <div class="ritual-line"><span class="name">Pauta de gravação</span><span class="freq">Segundas · 14h</span></div>
+              <div class="ritual-line"><span class="name">Revisão de cortes</span><span class="freq">Quintas · 10h</span></div>
+              <div class="ritual-line"><span class="name">Backup semanal</span><span class="freq">Sextas · 18h</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOCIAL -->
+        <div class="squad-card">
+          <div class="squad-header">
+            <div class="squad-eyebrow">Área</div>
+            <h3>Social</h3>
+            <p class="lead">Calendário, copy, publicação, escuta. A marca falando todo dia.</p>
+          </div>
+          <div class="squad-body">
+            <div class="squad-block">
+              <h4>POPs & documentos</h4>
+              <ul class="pop-list">
+                <li><a href="#"><span>POP · calendário editorial</span><span class="icon">v4</span></a></li>
+                <li><a href="#"><span>POP · resposta a comentários e DMs</span><span class="icon">v2</span></a></li>
+                <li><a href="#"><span>Guia · tom de voz aplicado</span><span class="icon">v3</span></a></li>
+                <li><a href="#"><span>Checklist · publicação no Instagram</span><span class="icon">v6</span></a></li>
+              </ul>
+            </div>
+
+            <div class="squad-block">
+              <h4>Nossas responsabilidades</h4>
+              <ul class="check-list">
+                <li>Calendário editorial completo (Instagram, YouTube comunidade, newsletter)</li>
+                <li>Copywriting de carrosséis, captions, e-mails e descrições</li>
+                <li>Publicação e cronograma diário nas redes</li>
+                <li>Resposta de DMs e comentários relevantes (em até 48h)</li>
+                <li>Relatório semanal de performance pra coordenação</li>
+              </ul>
+            </div>
+
+            <div class="squad-block">
+              <h4>Rituais próprios</h4>
+              <div class="ritual-line"><span class="name">Planejamento semanal</span><span class="freq">Segundas · 9h</span></div>
+              <div class="ritual-line"><span class="name">Escuta da comunidade</span><span class="freq">Diária · 17h</span></div>
+              <div class="ritual-line"><span class="name">Relatório de performance</span><span class="freq">Sextas · 14h</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Calendário de lançamentos -->
+      <!-- ✏️ EDITAR CONFORME NECESSÁRIO · CALENDÁRIO DE LANÇAMENTOS
+           Status do item: classe na <div class="tl-item">
+           - .done = concluído (verde)
+           - .live = em execução (laranja)
+           - sem classe extra = planejamento (roxo) -->
+      <div id="calendario-lancamentos" class="calendar-wrap">
+        <div class="calendar-head">
+          <div>
+            <div class="section-tag">Calendário de lançamentos</div>
+            <h3>O que sobe ao palco, <em style="color: var(--coral); font-style: italic; font-family: var(--serif);">e quando.</em></h3>
+            <p style="font-size: 14px; max-width: 540px; margin-top: 8px;">Cada item aqui é um esforço coordenado entre as três áreas. Bola vermelha: já está rodando. Verde: já fechou. Roxo: ainda em planejamento.</p>
+          </div>
+          <div class="year">2026</div>
+        </div>
+
+        <div class="timeline">
+          <div class="tl-item done">
+            <div class="tl-date">Fev · 2026</div>
+            <div class="tl-content">
+              <h4>Rebranding Permaneo</h4>
+              <p>Nova identidade, novo símbolo, novo sistema visual. Aplicações rolaram em ondas — primeiro digital, depois físico.</p>
+            </div>
+            <div class="tl-status st-concluido">Concluído</div>
+          </div>
+
+          <div class="tl-item live">
+            <div class="tl-date">Mai · 2026</div>
+            <div class="tl-content">
+              <h4>Lançamento Sobral Pro · turma 2</h4>
+              <p>Campanha de inscrição, série de vídeos de pré-venda, evento online de lançamento. Em execução agora.</p>
+            </div>
+            <div class="tl-status st-execucao">Em execução</div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-date">Jul · 2026</div>
+            <div class="tl-content">
+              <h4>Encontro presencial Comunidade Subido</h4>
+              <p>Primeiro encontro físico da comunidade em São Paulo. Branding cuida de identidade do evento, sinalização e captação.</p>
+            </div>
+            <div class="tl-status st-planejamento">Planejamento</div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-date">Set · 2026</div>
+            <div class="tl-content">
+              <h4>Especial 1 ano do rebranding</h4>
+              <p>Conteúdo retrospectivo. O que ficou em pé, o que a gente refaria, o que vem. Liderado por social com apoio do audiovisual.</p>
+            </div>
+            <div class="tl-status st-planejamento">Planejamento</div>
+          </div>
+
+          <div class="tl-item">
+            <div class="tl-date">Nov · 2026</div>
+            <div class="tl-content">
+              <h4>Black November · Pedro Sobral</h4>
+              <p>Maior campanha do ano. Três áreas em produção simultânea. Definição de pauta começa em agosto.</p>
+            </div>
+            <div class="tl-status st-planejamento">Planejamento</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         FOOTER
+         ============================================ -->
+    <footer class="pg-footer">
+      <div class="mark">Perman<em>eo</em></div>
+      <p>Central interna do time de branding · Última atualização · 20.05.2026</p>
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>
